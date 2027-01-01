@@ -117,10 +117,10 @@ export default function EditPreview({embedded = false, active = true}) {
   return <section className={'film-section' + (embedded ? ' film-embedded' : '') + (active ? ' film-active' : '')} {...(!embedded && {'data-reveal': true})} aria-label="Momentum edit preview">
     {!embedded && <div className="film-heading"><h2>This is what you earned.</h2></div>}
     <div className={'film-frame' + (playing ? ' is-playing' : '') + (hasVideoFrame && active ? ' has-video-frame' : '')}>
-      <video ref={video} poster={assetPath('/images/edit-poster.jpg')} muted={silentDemo || undefined} playsInline loop preload="none" disablePictureInPicture
+      <video ref={video} poster={assetPath('/images/daily-recap-fakemink-poster.jpg')} muted={silentDemo || undefined} playsInline loop preload="none" disablePictureInPicture
         onPlay={() => setPlaying(true)} onPlaying={decodedFrame} onPause={() => setPlaying(false)} onVolumeChange={(e) => setMuted(e.target.muted)}
-        aria-label={silentDemo ? "Original Momentum visual demo" : "Example Momentum motivational edit"}><source src={assetPath('/images/edit-preview-sound.mp4')} type="video/mp4"/></video>
-      {embedded && <img className="film-poster-cover" src={assetPath('/images/edit-poster.jpg')} alt="" decoding="async" draggable="false"/>}
+        aria-label={silentDemo ? "Original Momentum visual demo" : "Example Momentum motivational edit"}><source src={assetPath('/images/daily-recap-fakemink-v2.mp4')} type="video/mp4"/></video>
+      {embedded && <img className="film-poster-cover" src={assetPath('/images/daily-recap-fakemink-poster.jpg')} alt="" decoding="async" draggable="false"/>}
       <div className="film-controls">
         {!silentDemo && <button className="film-sound" type="button" onClick={toggleSound} aria-label={muted ? 'Enable sound' : 'Mute sound'} aria-pressed={!muted}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>{muted ? <path d="m17 10 4 4m0-4-4 4"/> : <path d="M16 8c3 2 3 6 0 8m2-11c5 4 5 10 0 14"/>}</svg>

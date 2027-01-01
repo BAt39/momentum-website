@@ -47,7 +47,7 @@ const chapters = [
 function RecapView() {
   return (
     <div className="recap-view">
-      <img className="recap-background" src={assetPath('/images/recap-poster.jpg')} alt="" />
+      <img className="recap-background" src={assetPath('/images/daily-recap-fakemink-poster.jpg')} alt="" />
       <img src={assetPath('/images/recap-overlay.png')} alt="Example of a daily recap with completed tasks and focus time" className="recap-stats" />
     </div>
   );
