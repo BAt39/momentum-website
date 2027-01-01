@@ -1,0 +1,215 @@
+/* One cinematic composition, with one continuous film plane. No image grid,
+   surrounding tiles, competing cards, or separate video reveal. */
+.reward-sequence.editorial-gallery {
+  position: relative;
+  height: 205vh;
+  height: 205svh;
+  background: transparent;
+}
+.reward-sequence .reward-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: clip;
+  padding: clamp(72px,9vh,100px) 0 clamp(32px,5vh,50px);
+  background: transparent;
+}
+.reward-sequence .cinema-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  min-width: 0;
+  perspective: 1500px;
+  perspective-origin: 50% 50%;
+}
+.cinema-screen {
+  position: relative;
+  width: min(1280px, calc(100vw - 72px), calc((100svh - 155px) * 1.7777778));
+  aspect-ratio: 16 / 9;
+  transform-origin: center;
+  transform: translate3d(8vw,14px,0) rotateY(-7deg) rotateX(4deg) scale(.72);
+}
+.reward-sequence .cinema-heading {
+  position: absolute;
+  z-index: 3;
+  left: max(42px,calc((100vw - 1180px)/2));
+  bottom: 13%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 18px;
+  pointer-events: none;
+}
+.reward-kicker {
+  color: #b7cfc0;
+  font-size: 11px;
+  font-weight: 550;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.reward-sequence .reward-title {
+  color: #f0f3ef;
+  font-weight: 610;
+  letter-spacing: -.065em;
+  line-height: .96;
+  font-size: clamp(57px,6.6vw,104px);
+  margin: 0;
+  text-wrap: nowrap;
+  text-shadow: 0 4px 26px #0507067d;
+}
+.reward-aperture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-width: 0;
+}
+.reward-aperture .film-embedded {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.reward-aperture .film-frame {
+  overflow: hidden;
+  border: 1px solid #d5e0d113;
+  border-radius: 4px;
+  background: #050706;
+  box-shadow: 0 24px 80px #0005;
+}
+.reward-aperture .film-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.reward-aperture .film-poster-cover {
+  position:absolute;
+  inset:0;
+  z-index:1;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  pointer-events:none;
+}
+.reward-aperture .film-frame.has-video-frame .film-poster-cover {visibility:hidden;}
+.cinema-shade {
+  position:absolute;
+  inset:1px;
+  border-radius:3px;
+  pointer-events:none;
+  z-index:2;
+  background: linear-gradient(90deg,#05080662,transparent 58%),linear-gradient(0deg,#05080651,transparent 38%);
+}
+.reward-aperture .film-embedded:not(.film-active) .film-controls {visibility:hidden;}
+.reward-aperture .film-controls {
+  display: flex;
+  right: 12px;
+  bottom: 12px;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid #d5e0d12e;
+  border-radius: 100px;
+  background: #0a110edb;
+  transform: none;
+  transform-origin: right bottom;
+}
+.reward-aperture .film-frame .film-controls .play-film,
+.reward-aperture .film-frame .film-controls .film-sound {
+  position: static;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  opacity: 1;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #e4eee6;
+  box-shadow: none;
+  transform: none;
+  transition: background .16s ease, color .16s ease;
+}
+.reward-aperture .film-frame .film-controls button:hover {background:#304c38;color:#fff;}
+.reward-aperture .film-frame .film-controls button:focus-visible {outline:2px solid #c1e3cc;outline-offset:-2px;}
+.reward-aperture .film-frame .film-controls button svg {width:21px;height:21px;color:currentColor;}
+
+@supports (animation-timeline:view()) and (animation-range:contain 0% contain 100%) {
+  @media (min-width:761px) and (min-height:561px) and (prefers-reduced-motion:no-preference) {
+    .reward-sequence.cinema-sequence {view-timeline-name:--cinema-motion;view-timeline-axis:block;}
+    .cinema-screen {
+      animation:cinema-camera cubic-bezier(.40,0,.18,1) both;
+      animation-timeline:--cinema-motion;
+      animation-range:contain 0% contain 70%;
+    }
+    .cinema-heading {
+      animation:cinema-title cubic-bezier(.4,0,.25,1) both;
+      animation-timeline:--cinema-motion;
+      animation-range:contain 12% contain 52%;
+    }
+    .cinema-shade {
+      animation:cinema-clear linear both;
+      animation-timeline:--cinema-motion;
+      animation-range:contain 12% contain 52%;
+    }
+    @keyframes cinema-camera {
+      from {transform:translate3d(8vw,14px,0) rotateY(-7deg) rotateX(4deg) scale(.72);}
+      to {transform:translate3d(0,0,0) rotateY(0deg) rotateX(0deg) scale(1);}
+    }
+    @keyframes cinema-title {
+      from {opacity:1;transform:translate3d(0,0,0);}
+      to {opacity:0;transform:translate3d(-24px,-16px,0);}
+    }
+    @keyframes cinema-clear {
+      from {opacity:1;}
+      to {opacity:0;}
+    }
+  }
+}
+
+@media (max-width:760px), (max-height:560px), (prefers-reduced-motion:reduce) {
+  .reward-sequence.editorial-gallery {height:auto;}
+  .reward-sequence .reward-sticky {
+    position: relative;
+    height: auto;
+    min-height: 0;
+    padding: clamp(64px,10vw,98px) 18px 56px;
+    gap:25px;
+    overflow:visible;
+  }
+  .reward-sequence .cinema-stage {
+    width:min(100%,1080px);
+    height:auto;
+    perspective:none;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:24px;
+  }
+  .reward-sequence .cinema-heading {
+    width:100%;
+    position:relative;
+    inset:auto;
+    order:-1;
+    opacity:1!important;
+    transform:none!important;
+    gap:12px;
+  }
+  .reward-sequence .reward-title {font-size:clamp(35px,8.8vw,64px);line-height:1.04;text-wrap:balance;}
+  .reward-sequence .reward-title br {display:none;}
+  .cinema-screen {width:100%;transform:none!important;}
+  .cinema-shade {display:none;}
+  .reward-aperture .film-frame {border-radius:4px;box-shadow:0 12px 40px #0006;}
+  .reward-aperture .film-controls {right:8px;bottom:8px;gap:3px;padding:2px;}
+}

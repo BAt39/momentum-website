@@ -1,0 +1,79 @@
+/* Native scrolling owns page momentum. Scroll-linked transforms are handed
+   to the compositor in browsers with ViewTimeline; the JS path is a fallback. */
+@supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
+  @media (min-width:761px) and (prefers-reduced-motion:no-preference) {
+    .experience { view-timeline-name: --chapter-motion; view-timeline-axis:block; }
+    .experience .scene {
+      opacity:0;
+      visibility:visible;
+      animation: chapter-frame linear both;
+      animation-timeline: --chapter-motion;
+      animation-range: contain var(--scene-in) contain var(--scene-out);
+      will-change:auto;
+    }
+    .experience .scene[data-scene-index="0"] {animation-name:chapter-first;}
+    .experience .scene[data-scene-index="3"] {animation-name:chapter-last;}
+    @keyframes chapter-frame {
+      0%,17.5% {opacity:0; transform:scale(1.015);}
+      32.5%,67.5% {opacity:1; transform:scale(1);}
+      82.5%,100% {opacity:0; transform:scale(1.015);}
+    }
+    @keyframes chapter-first {
+      0%,35% {opacity:1;transform:scale(1);}
+      65%,100% {opacity:0;transform:scale(1.015);}
+    }
+    @keyframes chapter-last {
+      0%,35% {opacity:0;transform:scale(1.015);}
+      65%,100% {opacity:1;transform:scale(1);}
+    }
+  }
+  @media (min-width:761px) and (min-height:561px) and (prefers-reduced-motion:no-preference) {
+    .reward-sequence { view-timeline-name:--reward-motion; view-timeline-axis:block; }
+    .reward-board {
+      animation: reward-camera cubic-bezier(.42,0,.58,1) both;
+      animation-timeline:--reward-motion;
+      animation-range:contain 8% contain 72%;
+    }
+    .reward-side {
+      animation: reward-periphery ease-in-out both;
+      animation-timeline:--reward-motion;
+      animation-range:contain 19% contain 58%;
+    }
+    @keyframes reward-camera {
+      from { transform:scale(1); }
+      to { transform:scale(var(--camera-destination,1)); }
+    }
+    @keyframes reward-periphery {
+      from { opacity:1; }
+      to { opacity:0; }
+    }
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .journey-progress i {
+    animation:reading-progress linear both;
+    animation-timeline:scroll(root block);
+    will-change:auto;
+  }
+  @keyframes reading-progress {from {transform:scaleX(0)} to {transform:scaleX(1)}}
+}
+
+@supports (animation-timeline: scroll()) and (animation-range: 0px 100px) and (translate: 0 1px) {
+  @media (prefers-reduced-motion:no-preference) {
+    .hero.native-hero-motion .material-texture {
+      animation: sculpture-scroll linear both;
+      animation-timeline:scroll(root block);
+      animation-range:0px var(--hero-motion-end,1000px);
+    }
+    .hero.native-hero-motion .product-window {
+      animation: product-scroll linear both;
+      animation-timeline:scroll(root block);
+      animation-range:0px var(--hero-motion-end,1000px);
+    }
+    @keyframes sculpture-scroll {from {translate:0 0} to {translate:0 -105px}}
+    @keyframes product-scroll {from {translate:0 0} to {translate:0 -73px}}
+    /* Keep ambient light still: the sculpture itself already carries depth. */
+    .hero.native-hero-motion.motion-visible .material-light,
+    .hero.native-hero-motion.motion-visible .stage-reflection {will-change:auto;}
+  }
+}

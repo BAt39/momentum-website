@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+.DS_Store
+.env*
+*.log
+
+qa/
+.openai/
+__pycache__/
+*.dmg
+*.sqlite
+*.db
+docs.next/
+
+node_modules

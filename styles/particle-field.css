@@ -1,0 +1,16 @@
+/* One viewport-anchored atmosphere, shared by every part of the site. */
+:root {--canvas:#080b09;--bg:var(--canvas);}
+html,body {background:var(--canvas);}
+body {isolation:isolate;}
+.particle-field {
+  position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  background-position:center;background-size:cover;background-repeat:no-repeat;
+  contain:strict;
+}
+.particle-field canvas {display:block;width:100%;height:100%;pointer-events:none;}
+.journey,.journey .hero,.experience,.experience-sticky,.mobile-experience,
+.reward-sequence,.reward-sticky,.closing,footer {background:transparent;}
+.hero-ambient,.material-study,.closing-ambient,.closing-ambient::after,.stage-reflection,
+.journey .hero::after,.journey .hero::before {display:none!important;}
+/* The intro's temporary dark scrim is the only layer above the particles. */
+.intro-vapor {background:rgba(8,11,9,.44);}

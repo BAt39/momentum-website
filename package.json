@@ -1,0 +1,17 @@
+{
+  "name": "momentum-site",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "preview": "python3 -m http.server 48321 --bind 127.0.0.1 --directory out",
+    "build:pages": "python3 scripts/build-pages.py"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.188.0"
+  }
+}

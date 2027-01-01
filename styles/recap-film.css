@@ -1,0 +1,126 @@
+/* One screen, two states of Momentum's actual daily record. The edit starts
+   exactly where the recap leaves it, on the same poster/video DOM node. */
+.recap-film {
+  position:relative;
+  isolation:isolate;
+  width:100%;
+  aspect-ratio:16/9;
+  min-width:0;
+  overflow:hidden;
+  border-radius:var(--recap-film-radius,12px);
+  background:#080a09;
+  pointer-events:none;
+}
+.recap-film[data-film-active="true"] {pointer-events:auto;}
+.recap-film-media,
+.recap-film-graphics {
+  position:absolute;
+  inset:0;
+}
+.recap-film-media {z-index:0;}
+.recap-film-graphics {z-index:5;pointer-events:none;opacity:1;}
+.recap-film-shade {
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg,#050706b5,#050706e0 100%);
+}
+.recap-film-stats {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  margin:0;
+  display:block;
+  object-fit:contain;
+}
+.recap-film .film-section {
+  position:relative;
+  width:100%;
+  height:100%;
+  margin:0;
+  padding:0;
+  max-width:none;
+}
+.recap-film .film-frame {
+  position:relative;
+  width:100%;
+  height:100%;
+  aspect-ratio:16/9;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:#050706;
+  overflow:hidden;
+}
+.recap-film .film-frame video {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.recap-film .film-poster-cover {
+  position:absolute;
+  inset:0;
+  z-index:1;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  pointer-events:none;
+}
+.recap-film .film-frame.has-video-frame .film-poster-cover {visibility:hidden;}
+.recap-film .film-embedded:not(.film-active) .film-controls {visibility:hidden;}
+.recap-film .film-controls {
+  position:absolute;
+  display:flex;
+  z-index:3;
+  right:12px;
+  bottom:12px;
+  gap:6px;
+  padding:4px;
+  border:1px solid #d5e0d12e;
+  border-radius:100px;
+  background:#0a110edb;
+}
+.recap-film .film-frame .film-controls .play-film,
+.recap-film .film-frame .film-controls .film-sound {
+  position:static;
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  padding:0;
+  margin:0;
+  opacity:1;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  color:#e4eee6;
+  box-shadow:none;
+  transform:none;
+  transition:background .16s ease,color .16s ease;
+}
+.recap-film .film-frame .film-controls button:hover {background:#304c38;color:#fff;}
+.recap-film .film-frame .film-controls button:focus-visible {outline:2px solid #c1e3cc;outline-offset:-2px;}
+.recap-film .film-frame .film-controls button svg {width:21px;height:21px;color:currentColor;}
+
+/* Desktop's ending is now part of the same pinned chapter. The standalone
+   cinema remains the non-pinned mobile/reduced-motion fallback. */
+@media(min-width:761px) and (min-height:561px) and (prefers-reduced-motion:no-preference) {
+  .reward-sequence.cinema-sequence {display:none;}
+  @supports (animation-timeline:view()) and (animation-range:contain 0% contain 100%) {
+    .recap-film-graphics {
+      animation:recap-to-film cubic-bezier(.40,0,.22,1) both;
+      animation-timeline:--chapter-motion;
+      animation-range:contain 74% contain 90%;
+    }
+    @keyframes recap-to-film {
+      from {opacity:1;}
+      to {opacity:0;}
+    }
+  }
+  @supports not ((animation-timeline:view()) and (animation-range:contain 0% contain 100%)) {
+    .recap-film-graphics {transition:opacity .3s ease;}
+    .recap-film[data-film-active="true"] .recap-film-graphics {opacity:0;}
+  }
+}

@@ -1,0 +1,79 @@
+/* One continuous canvas: the page is a film, not a row of landing-page blocks. */
+:root { --canvas: #090b0a; --stage-gutter: max(28px,calc((100vw - 1180px)/2)); --stage-line: #b6d2bd25; }
+.journey { position:relative; isolation:isolate; background:radial-gradient(ellipse 75vw 700px at 88% 26%,#14251b70,transparent 90%),radial-gradient(ellipse 85vw 950px at 12% 66%,#172b1c50,transparent 93%),var(--canvas); }
+.nav { overflow:hidden; background:#0f1711; }
+.nav.scrolled { background:#0f1711; }
+.journey-progress { position:absolute; left:0; right:0; bottom:0; height:1px; overflow:hidden; background:#b3d5bb0c; pointer-events:none; }
+.journey-progress i { display:block; height:100%; background:#a4d8b5a0; transform:scaleX(0); transform-origin:left; will-change:transform; }
+.hero { padding-bottom:40px; min-height:0; }
+.product-stage { width:min(1060px,calc(100vw - 2*var(--stage-gutter))); }
+.product-footnote { display:flex; gap:16px; align-items:center; justify-content:center; text-transform:uppercase; letter-spacing:.18em; color:#b5c8ba; font-size:11px; margin:34px auto 8px; width:100%; }
+.journey-rule { display:block; width:100%; max-width:110px; height:1px; background:var(--stage-line); }
+.experience { margin:0; }
+.experience-sticky { width:100%; max-width:none; padding:90px var(--stage-gutter) 50px; min-height:0; gap:clamp(28px,5vw,75px); background:transparent; }
+.experience-copy { justify-self:start; max-width:490px; }
+.experience-stage { max-width:none; isolation:isolate; }
+.stage-halo { background:radial-gradient(ellipse 55% 60% at 50% 50%, #1a2e2070, transparent 100%); }
+.scene .surface { border-radius:17px; box-shadow:0 12px 42px #0005; }
+.chapter-nav { margin:26px 0 34px; }
+.chapter-text { min-height:260px; }
+.chapter-text h2 { font-size:clamp(42px,4.7vw,68px); font-weight:620; }
+.chapter-text p { margin-top:21px; }
+.microcopy { margin-top:24px; }
+.stage-caption { color:#91a096; font-size:11px; letter-spacing:.10em; text-transform:uppercase; }
+/* Reward sequence and closing share the same background, with no visible panels. */
+.editorial-sticky,.film-section,.mobile-experience { background:transparent; }
+.closing { padding:100px var(--stage-gutter) 55px; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:80px; background:transparent; }
+.closing-inner { min-height:min(480px,65vh); justify-content:center; }
+.closing-ambient { background:none; }
+.closing-ambient::after { opacity:.19; background-position:65% 52%; mask-image:radial-gradient(ellipse 58% 44% at 64% 42%,black 4%,transparent 100%); }
+.closing h2 { font-weight:650; }
+.closing-features { width:100%; max-width:1180px; position:relative; padding:22px 0 0; border-top:1px solid var(--stage-line); }
+.closing-features .essentials-list { margin:0; text-align:left; gap:32px; }
+.closing-features .essential-icon { width:32px; height:32px; flex-basis:32px; border:none; background:none; color:#a5c8ad; }
+.closing-features .essential-icon svg { width:22px; }
+.closing-features .essentials-list h3 { font-size:14px; font-weight:600; color:#d5e0d7; margin:0 0 5px; }
+.closing-features .essentials-list p { color:#8d9d91; font-size:12px; line-height:1.55; margin:0; }
+footer { border-top:0; padding-top:20px; }
+@media (max-width:1000px) and (min-width:761px) {
+ .experience-sticky { padding-inline:26px; gap:28px; }
+ .chapter-nav { gap:16px; margin-bottom:22px; }
+ .chapter-text { min-height:240px; }
+ .chapter-text h2 { font-size:clamp(38px,5.2vw,58px); }
+ .chapter-text p { font-size:16px; }
+ .closing-features .essentials-list {gap:18px;}
+}
+@media (max-height:740px) and (min-width:761px) {
+ .experience-sticky { padding-top:76px; padding-bottom:24px; }
+ .chapter-text { min-height:225px; }
+ .chapter-nav { margin:18px 0 20px; }
+ .chapter-text h2 { font-size:clamp(37px,4.2vw,57px); }
+ .chapter-text p { margin-top:14px; font-size:16px;line-height:1.48; }
+ .microcopy { margin-top:14px; }
+}
+@media (max-width:760px) {
+ :root { --stage-gutter: 20px; }
+ .hero { padding-bottom:26px; }
+ .product-stage { width:100%; }
+ .product-footnote { margin:19px auto 0; font-size:10px; }
+ .mobile-experience { padding:52px 20px 55px; }
+ .mobile-experience > .eyebrow { text-align:left; margin-bottom:30px; }
+ .mobile-chapter { margin-bottom:60px; }
+ .closing { padding:60px 20px 35px; gap:48px; }
+ .closing-inner { min-height:0; }
+ .closing-features .essentials-list {gap:20px;}
+ .closing-features .essentials-list article {gap:10px;}
+ footer { padding-top:16px; }
+}
+@media (prefers-reduced-motion:reduce) {.journey-progress i{will-change:auto;}}
+/* Only the active product screenshot is promoted while the user is in the walkthrough. */
+.scene,.chapter-text {will-change:auto;}
+.scene[aria-hidden="false"],.chapter-text[aria-hidden="false"] {will-change:transform,opacity;}
+/* The application is the object being presented, not a billboard below the fold. */
+@media (min-width:1001px) {
+ .journey .hero {padding-top:clamp(112px,13vh,142px); min-height:0;}
+ .journey .hero h1 {font-size:clamp(78px,6.65vw,106px);line-height:.98;}
+ .journey .hero-content > p {max-width:760px;margin-top:20px;}
+ .journey .hero-version {margin-top:16px;}
+ .journey .product-stage {margin-top:32px;}
+}

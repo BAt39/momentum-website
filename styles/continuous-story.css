@@ -1,0 +1,114 @@
+/* One continuous scene: three paced chapter transitions, then the Earn
+   receipt's own film surface grows into the cinema without a second panel. */
+@media(min-width:761px) and (min-height:561px) and (prefers-reduced-motion:no-preference) {
+ .experience {height:430vh;}
+ .experience-sticky {overflow:hidden;isolation:isolate;}
+ .experience-stage {z-index:3;transform-origin:center;}
+ .experience .scene[data-scene-index="3"] {pointer-events:auto;}
+ .earn-object {pointer-events:none;}
+ .earn-recap {pointer-events:auto;overflow:visible;}
+ .earn-recap .film-section {pointer-events:auto;}
+ .recap-film .film-controls {
+   transform:scale(var(--film-ui-scale,1));transform-origin:right bottom;
+   right:var(--film-ui-inset,12px);bottom:var(--film-ui-inset,12px);
+ }
+ .earn-recap .recap-film img,
+ .earn-recap .recap-film video {border-radius:0;}
+ .chapter-text {opacity:0;visibility:visible;}
+ .chapter-text[data-caption-index="0"] {opacity:1;}
+ /* The whole scene already moves between chapters. Don't restart its
+    entrance animation mid-swipe: only the little real UI actions play. */
+ .experience.is-presenting .scene[aria-hidden="false"] :is(.plan-next,.plan-row,.note-editor,.focus-demonstration,.earn-recap) {animation:none;}
+ .experience.is-presenting .scene[aria-hidden="false"] :is(.plan-action-ring,.demo-cursor,.note-entry,.note-line,.note-caret,.focus-start-ring,.focus-animation-clock,.focus-running-status,.focus-running-button,.focus-running-elapsed,.tick-one,.tick-two,.elapsed-one,.elapsed-two,.earn-completion) {animation:none;}
+ .note-writing .note-line {opacity:0;}
+ .experience.is-presenting .scene[data-playing="true"] .plan-action-ring {animation:action-focus 1.5s .2s both;}
+ .experience.is-presenting .scene[data-playing="true"] .demo-cursor {animation:cursor-focus 1.5s .1s both;}
+ .experience.is-presenting .scene[data-playing="true"] .note-entry {animation:note-to-editor .85s both;}
+ .experience.is-presenting .scene[data-playing="true"] .note-line {animation:line-arrive .36s .2s both;}
+ .experience.is-presenting .scene[data-playing="true"] .note-line:nth-child(2) {animation-delay:.51s;}
+ .experience.is-presenting .scene[data-playing="true"] .note-line:nth-child(3) {animation-delay:.85s;}
+ .experience.is-presenting .scene[data-playing="true"] .note-caret {animation:caret .56s 1.12s steps(2,end) 3;}
+ .experience.is-presenting .scene[data-playing="true"] .focus-start-ring {animation:action-focus .8s .2s both;}
+ .experience.is-presenting .scene[data-playing="true"] :is(.focus-animation-clock,.focus-running-status,.focus-running-button,.focus-running-elapsed) {animation:clock-start .01s .8s both;}
+ .experience.is-presenting .scene[data-playing="true"] :is(.tick-two,.elapsed-two) {animation:clock-start .01s 1.8s both;}
+ .experience.is-presenting .scene[data-playing="true"] :is(.tick-one,.elapsed-one) {animation:clock-stop .01s 1.8s both;}
+ .experience.is-presenting .scene[data-playing="true"] .earn-completion {animation:completion-pass .95s both;}
+ @supports(animation-timeline:view()) and (animation-range:contain 0% contain 100%) {
+   /* Fade text out before switching, and reveal the next from a small
+      displacement. The captions do not ever stack or abruptly swap. */
+   .chapter-text {
+     animation:story-caption linear both;
+     animation-timeline:--chapter-motion;
+     animation-range:contain var(--scene-in) contain var(--scene-out);
+   }
+   .chapter-text[data-caption-index="0"] {animation-name:story-caption-first;}
+   .chapter-text[data-caption-index="3"] {animation-name:story-caption-last;}
+   @keyframes story-caption {
+     0%,25% {opacity:0;transform:translate3d(0,13px,0);}
+     39%,61% {opacity:1;transform:none;}
+     75%,100% {opacity:0;transform:translate3d(0,-12px,0);}
+   }
+   @keyframes story-caption-first {0%,23%{opacity:1;transform:none}50%,100%{opacity:0;transform:translate3d(0,-12px,0)}}
+   @keyframes story-caption-last {0%,50%{opacity:0;transform:translate3d(0,13px,0)}78%,100%{opacity:1;transform:none}}
+   .scene-viewport {
+     animation:story-orbit linear both;
+     animation-timeline:--chapter-motion;
+     animation-range:contain 0% contain 100%;
+   }
+   @keyframes story-orbit {
+     0%{transform:rotateY(-7deg) rotateX(4deg);}
+     25%{transform:rotateY(-3deg) rotateX(3deg);}
+     49%{transform:rotateY(4deg) rotateX(2deg);}
+     72.727%{transform:rotateY(-5deg) rotateX(4deg);}
+     94%,100%{transform:none;}
+   }
+   .experience-stage {
+     animation:story-film-plane cubic-bezier(.42,0,.25,1) both;
+     animation-timeline:--chapter-motion;
+     animation-range:contain 74% contain 94%;
+   }
+   @keyframes story-film-plane {
+     from{transform:none;}
+     to{transform:translate3d(var(--film-dx,0px),var(--film-dy,0px),0) scale(var(--film-scale,1));}
+   }
+   .experience-copy {
+     animation:story-copy-away linear both;
+     animation-timeline:--chapter-motion;
+     animation-range:contain 72.727% contain 77%;
+   }
+   @keyframes story-copy-away {from{opacity:1;transform:none}to{opacity:0;transform:translate3d(-28px,0,0)}}
+   .earn-object {
+     animation:story-recap-straighten ease-in-out both;
+     animation-timeline:--chapter-motion;
+     animation-range:contain 72.727% contain 94%;
+   }
+   @keyframes story-recap-straighten {
+     from{transform:translate3d(3%,0,75px) rotateY(3deg);}
+     to{transform:none;}
+   }
+   .scene[data-scene-index="3"] .motion-workspace {
+     animation:story-workspace-away linear both;
+     animation-timeline:--chapter-motion;
+     animation-range:contain 73% contain 85%;
+   }
+   @keyframes story-workspace-away {from{opacity:.25}to{opacity:0}}
+ }
+ @supports not (animation-timeline:view()) {
+   .experience-stage {transform:translate3d(calc(var(--film-dx,0px) * var(--film-fallback,0)),calc(var(--film-dy,0px) * var(--film-fallback,0)),0) scale(calc(1 + (var(--film-scale,1) - 1) * var(--film-fallback,0)));}
+   .experience-copy {opacity:calc(1 - var(--film-fallback,0));}
+   .scene-viewport {transform:rotateY(calc(-7deg * (1 - var(--film-fallback,0)))) rotateX(calc(4deg * (1 - var(--film-fallback,0))));}
+   .earn-object {transform:none;}
+ }
+}
+@media(min-width:761px) and (max-height:560px) {
+ .experience {display:none;}
+ .mobile-experience {display:block;}
+}
+
+/* The one-shot "plan completed" card must never sit above the cinema on a
+   return from the footer. Its animation may finish invisibly; it cannot
+   be replayed until the viewer returns to an earlier chapter. */
+.experience.has-seen-film .earn-completion {
+  visibility:hidden!important;
+  opacity:0!important;
+}
