@@ -21,6 +21,7 @@ varying vec3 vColour;
 varying float vOpacity;
 varying vec2 vShape;
 varying vec2 vDirection;
+varying float vPollen;
 // Three airy, open curves. Their only geometry consists of drifting grains.
 // A slow curl changes the silhouette while preserving one continuous field.
 vec2 ribbon(float u, float group, float t){
@@ -50,12 +51,15 @@ void main() {
   drift += vec2(sin(uTime*.34+phase), cos(uTime*.28+phase)) * (1.8+near*6.0);
   vec2 position = aParticle.xy + (current*uTime + drift + uPointer*(4.0+near*19.0))/uSize;
   position = fract(position);
-  float sculpted=step(.5,aGroup);
+  // Extra micrograins stay almost imperceptible until the dust gathers.
+  float seedOnly=step(3.5,aGroup);
+  float group=mod(aGroup,4.0);
+  float sculpted=step(.5,group);
   float shapeAlpha=1.0;
   if(sculpted>.5){
     float u=fract(aParticle.x+uTime*(.012+near*.004));
-    vec2 center=ribbon(u,aGroup,uTime);
-    vec2 tangent=normalize((ribbon(u+.006,aGroup,uTime)-ribbon(u-.006,aGroup,uTime))*uSize);
+    vec2 center=ribbon(u,group,uTime);
+    vec2 tangent=normalize((ribbon(u+.006,group,uTime)-ribbon(u-.006,group,uTime))*uSize);
     vec2 normal=vec2(-tangent.y,tangent.x);
     float gaussian=sqrt(-2.0*log(max(.005,aParticle.y)))*cos(phase);
     float width=(7.0+12.0*sin(u*3.1415927)+5.0*sin(u*12.0+uTime*.22)*sin(u*12.0+uTime*.22))*min(1.0,uSize.x/760.0);
@@ -93,8 +97,12 @@ void main() {
     // lettering keeps its silhouette while every particle continues flowing.
     float turn=phase+uTime*(.72+near*.66)+aMark.x*6.283;
     float breath=sin(uTime*.86+aMark.x*15.0);
-    vec2 eddy=vec2(cos(turn),sin(turn*.89+phase*.18)) * aMark.z;
-    vec2 strand=vec2(sin(uTime*.72+aMark.x*9.0)*2.1,breath*3.4);
+    float scale=clamp(uMark.z/780.0,.48,1.3);
+    vec2 eddy=vec2(cos(turn),sin(turn*.89+phase*.18)) * aMark.z*.48;
+    vec2 strand=vec2(sin(uTime*.72+aMark.x*9.0)*.84,breath*1.25)*scale;
+    // Sparse independent grains loosen the contour; the main body stays legible.
+    float loose=step(.95,fract(aParticle.w*71.37));
+    eddy+=loose*vec2(cos(turn*.43),sin(turn*.49))*scale*(4.5+near*8.0);
     destination+=(eddy+strand)*smoothstep(.66,1.0,morph);
     vec2 delta=destination-source;
     vec2 tangent=normalize(vec2(-delta.y,delta.x)+vec2(.01));
@@ -129,16 +137,20 @@ void main() {
   float light=.89+.11*sin(uTime*.36+phase);
   float wordLight=.90+.10*sin(uTime*.69+aMark.x*11.0+phase*.3);
   float dustSize=diameter*(1.20+.40*intensity);
-  float wordSize=4.4+near*2.35+grain*1.35+intensity*1.25;
+  float micro=clamp(uMark.z/570.0,.68,1.18);
+  float wordSize=(1.15+near*.78+grain*.48+intensity*.36+flake*.35)*micro;
+  dustSize=mix(dustSize,1.05+near*.45,seedOnly);
   gl_PointSize=mix(dustSize,wordSize,morph)*uDpr;
   vec3 dustColour=mix(shade,jade,.10*depth);
-  vec3 wordColour=mix(shade,emerald,.16);
-  wordColour=mix(wordColour,mint,.12*intensity);
+  vec3 wordColour=mix(shade,emerald,.07);
+  wordColour=mix(wordColour,mint,.42*intensity);
   vColour=mix(dustColour,wordColour,morph);
   float dustOpacity=min(.99,(.38+near*.27-foreground*.15)*(.53+1.04*intensity)*light*mix(1.0,1.58,sculpted)*shapeAlpha*(1.0+pull*.22));
-  float wordOpacity=(.51+.48*intensity)*wordLight;
+  dustOpacity*=mix(1.0,.045,seedOnly);
+  float wordOpacity=(.58+.42*intensity)*wordLight;
   vOpacity=mix(dustOpacity,wordOpacity,morph);
-  vShape=mix(vec2(mix(.96,.30,elongation)*(1.0-flake*.26),mix(22.0,8.5,foreground)*(.8+grain*.4)),vec2(.90-flake*.11,21.0+grain*8.0),morph);
+  vShape=mix(vec2(mix(.96,.30,elongation)*(1.0-flake*.26),mix(22.0,8.5,foreground)*(.8+grain*.4)),vec2(mix(.93,.63,elongation),15.0+grain*7.0),morph);
+  vPollen=morph;
   float angle=-.5+sin(phase)*.48+sin(eddy)*.24;
   vDirection=vec2(cos(angle),sin(angle));
 }`;
@@ -148,6 +160,7 @@ varying vec3 vColour;
 varying float vOpacity;
 varying vec2 vShape;
 varying vec2 vDirection;
+varying float vPollen;
 void main(){
   vec2 p = gl_PointCoord-vec2(.5);
   vec2 q = vec2(dot(p,vDirection),dot(p,vec2(-vDirection.y,vDirection.x)));
@@ -156,7 +169,8 @@ void main(){
   // No extra render pass, postprocess bloom or flickering pinprick.
   float core=exp(-radius*radius*vShape.y);
   float halo=exp(-radius*radius*7.7)*.34;
-  float alpha=(core*.68+halo)*(1.0-smoothstep(.32,.5,radius))*vOpacity;
+  float alpha=mix((core*.68+halo)*(1.0-smoothstep(.32,.5,radius)),
+    (core*.94+halo*.55)*(1.0-smoothstep(.38,.5,radius)),vPollen)*vOpacity;
   gl_FragColor = vec4(vColour*alpha, alpha);
 }`;
 
@@ -166,13 +180,13 @@ function randomSource(seed = 4419) {
     return seed / 4294967296;
   };
 }
-function particles(count) {
+function particles(count, base=count) {
   const random = randomSource();
   const data = new Float32Array(count * 6);
   for (let i=0; i<data.length; i+=6){
     for(let n=0;n<5;n++)data[i+n]=random();
     const group=random();
-    data[i+5]=group<.50?0:group<.73?1:group<.96?2:3;
+    data[i+5]=(group<.50?0:group<.73?1:group<.96?2:3)+(i/6>=base?4:0);
   }
   return data;
 }
@@ -228,14 +242,17 @@ function markTargets(count,mask){
   }
   for(let i=0;i<count;i++){
     const index=picks[i];
-    result[i*3]=(index%w+.5)/w;
-    result[i*3+1]=(Math.floor(index/w)+.5)/h;
-    result[i*3+2]=Math.max(1.2,Math.min(17,distance[index]*.60));
+    result[i*3]=(index%w+.12+random()*.76)/w;
+    result[i*3+1]=(Math.floor(index/w)+.12+random()*.76)/h;
+    result[i*3+2]=Math.max(.35,Math.min(7,distance[index]*.45));
   }
   return result;
 }
 const smooth=(a,b,x)=>{const u=Math.max(0,Math.min(1,(x-a)/(b-a)));return u*u*(3-2*u);};
 const countFor = (w,h) => Math.min(7900, Math.max(860, Math.round(w*h/218)));
+// The word is sampled at glyph density, not screen density. Compact letters
+// get fine pollen too, rather than a handful of oversized points.
+const wordCount=(w,h,mask)=>mask?Math.min(w<760?11500:26000,Math.max(countFor(w,h),Math.round(mask.filled.length*.84))):countFor(w,h);
 function createShader(gl,type,source){
   const shader = gl.createShader(type);
   gl.shaderSource(shader,source);
@@ -265,17 +282,17 @@ function webGLRenderer(canvas) {
   const markBuffer=gl.createBuffer(),markAttrib=gl.getAttribLocation(program,'aMark');
   gl.bindBuffer(gl.ARRAY_BUFFER,markBuffer);
   gl.enableVertexAttribArray(markAttrib);gl.vertexAttribPointer(markAttrib,3,gl.FLOAT,false,0,0);
-  let count=0;
+  let count=0,baseCount=0;
   gl.clearColor(0,0,0,0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   return {
     resize(w,h,dpr,mask){
-      const next=countFor(w,h);
+      const base=countFor(w,h),next=wordCount(w,h,mask);
       gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-      if (next!==count) {count=next;gl.bufferData(gl.ARRAY_BUFFER,particles(count),gl.STATIC_DRAW);}
+      if (next!==count||base!==baseCount) {count=next;baseCount=base;gl.bufferData(gl.ARRAY_BUFFER,particles(count,base),gl.STATIC_DRAW);}
       gl.bindBuffer(gl.ARRAY_BUFFER,markBuffer);gl.bufferData(gl.ARRAY_BUFFER,markTargets(count,mask),gl.STATIC_DRAW);
       gl.viewport(0,0,canvas.width,canvas.height); gl.uniform2f(size,w,h); gl.uniform1f(dprLocation,dpr);
     },
-    draw(t,x,y,cx,cy,hw,hh,amount,mx,my,mw,mh,progress){gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(time,t);gl.uniform2f(pointer,x,y);gl.uniform4f(card,cx,cy,hw,hh);gl.uniform1f(pull,amount);gl.uniform4f(mark,mx,my,mw,mh);gl.uniform1f(markProgress,progress);gl.drawArrays(gl.POINTS,0,count);},
+    draw(t,x,y,cx,cy,hw,hh,amount,mx,my,mw,mh,progress){gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(time,t);gl.uniform2f(pointer,x,y);gl.uniform4f(card,cx,cy,hw,hh);gl.uniform1f(pull,amount);gl.uniform4f(mark,mx,my,mw,mh);gl.uniform1f(markProgress,progress);gl.drawArrays(gl.POINTS,0,progress>.002?count:baseCount);},
     dispose(){gl.deleteBuffer(buffer);gl.deleteBuffer(markBuffer);gl.deleteProgram(program);},
     name:'webgl'
   };
@@ -294,7 +311,7 @@ function canvasRenderer(canvas){
   if(!context)return null;
   let w=1,h=1,dpr=1,data,targets;
   return {
-    resize(width,height,ratio,mask){w=width;h=height;dpr=ratio;data=particles(Math.min(2400,countFor(w,h)));targets=markTargets(data.length/6,mask);context.setTransform(dpr,0,0,dpr,0,0);},
+    resize(width,height,ratio,mask){w=width;h=height;dpr=ratio;data=particles(Math.min(5200,wordCount(w,h,mask)),Math.min(2400,countFor(w,h)));targets=markTargets(data.length/6,mask);context.setTransform(dpr,0,0,dpr,0,0);},
     draw(t,x,y,cx,cy,hw,hh,amount,mx,my,mw,mh,progress){
       context.clearRect(0,0,w,h);
       for(let group=0;group<15;group++){
@@ -315,7 +332,8 @@ function canvasRenderer(canvas){
             const phase=data[i+3]*Math.PI*2,eddy=data[i]*6.4+data[i+1]*4.1+t*.15;
             let px=((data[i]*w + (5.5+near*13)*t + Math.sin(eddy)*(5+near*19)+Math.sin(t*.34+phase)*(1.8+near*6) + x*(4+near*19))%w+w)%w;
             let py=((data[i+1]*h - (3.4+near*9)*t + Math.cos(eddy*.87)*(5+near*19)+Math.cos(t*.28+phase)*(1.8+near*6)+y*(4+near*19))%h+h)%h;
-            const band=data[i+5];
+            const extra=data[i+5]>=4,band=data[i+5]%4;
+            if(extra&&data[i+3]>smooth(.04,.72,progress))continue;
             if(band){
               const u=(data[i]+t*(.012+near*.004))%1;
               // Fade endpoints in the low-cost fallback by dropping grains
@@ -347,8 +365,9 @@ function canvasRenderer(canvas){
               const j=i/2,stagger=.14*targets[j]+.09*data[i+3];
               morph=smooth(.02+stagger,.73+stagger,progress);
               const travel=smooth(.66,1,morph),turn=phase+t*(.72+near*.66)+targets[j]*Math.PI*2;
-              const orbitX=(Math.cos(turn)*targets[j+2]+Math.sin(t*.72+targets[j]*9)*2.1)*travel;
-              const orbitY=(Math.sin(turn*.89+phase*.18)*targets[j+2]+Math.sin(t*.86+targets[j]*15)*3.4)*travel;
+              const scale=Math.min(1.3,Math.max(.48,mw/780));
+              const orbitX=(Math.cos(turn)*targets[j+2]*.48+Math.sin(t*.72+targets[j]*9)*.84*scale)*travel;
+              const orbitY=(Math.sin(turn*.89+phase*.18)*targets[j+2]*.48+Math.sin(t*.86+targets[j]*15)*1.25*scale)*travel;
               const dx=mx+targets[j]*mw+orbitX-px,dy=my+targets[j+1]*mh+orbitY-py;
               const len=Math.max(.01,Math.hypot(dx,dy));
               const arc=Math.sin(morph*Math.PI)*Math.min(235,len*.36)*(.65+near*.5);
@@ -357,7 +376,9 @@ function canvasRenderer(canvas){
               py+=dy*morph+dx/len*arc+wave;
             }
             const streak=Math.max(0,(data[i+4]-.65)/.35),grain=data[i+3]*29.31%1;
-            const radius=((.90+near*1.5+foreground*2.05+streak*1.1)*(.78+grain*.42)*(1-morph)+(2.7+near*1.7+grain*.60)*morph)*(pass===0?1.20:.55);
+            const baseRadius=extra?.45:(.90+near*1.5+foreground*2.05+streak*1.1)*(.78+grain*.42);
+            const pollenRadius=(.61+near*.36+grain*.31)*Math.min(1.16,Math.max(.72,mw/570));
+            const radius=(baseRadius*(1-morph)+pollenRadius*morph)*(pass===0?1.29:.68);
             context.moveTo(px+radius,py);context.ellipse(px,py,radius,radius*(.96-streak*.66*(1-morph)),-.50+Math.sin(phase)*.48+Math.sin(eddy)*.24,0,Math.PI*2);
           }
           context.fill();
