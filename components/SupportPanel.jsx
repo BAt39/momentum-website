@@ -11,25 +11,23 @@ function Heart({size = 18}) {
 }
 
 export default function SupportPanel() {
-  const button = useRef(null), dialog = useRef(null), customInput = useRef(null);
+  const button = useRef(null), dialog = useRef(null);
   const pendingDownload = useRef(null);
   const [downloadHref, setDownloadHref] = useState(null);
   const beforeDownload = Boolean(downloadHref);
-  const [choice, setChoice] = useState('5');
-  const [custom, setCustom] = useState('');
+  const [amount, setAmount] = useState('5');
   const [wasEdited, setWasEdited] = useState(false);
-  const cents = amountInCents(choice === 'custom' ? custom : choice);
+  const cents = amountInCents(amount);
+  const choice = amounts.find(n => Number(n) * 100 === cents) || 'custom';
   const link = checkoutLink(choice);
   const ready = Boolean(link && cents !== null);
-  const invalid = choice === 'custom' && wasEdited && cents === null;
+  const invalid = wasEdited && cents === null;
 
   function open(amount, download = null) {
     pendingDownload.current = download;
     setDownloadHref(download?.href || null);
     const preselected = amountInCents(amount);
-    const preset = amounts.find(n => Number(n) * 100 === preselected);
-    setChoice(preset || (preselected ? 'custom' : '5'));
-    setCustom(preselected && !preset ? String(preselected / 100) : '');
+    setAmount(preselected === null ? '5' : String(preselected / 100));
     setWasEdited(false);
     if (!dialog.current?.open) dialog.current?.showModal();
     return Boolean(dialog.current?.open);
@@ -78,9 +76,8 @@ export default function SupportPanel() {
   }
 
   function select(amount) {
-    setChoice(amount);
+    setAmount(amount);
     setWasEdited(false);
-    if (amount === 'custom') requestAnimationFrame(() => customInput.current?.focus());
   }
 
   return <>
@@ -99,13 +96,12 @@ export default function SupportPanel() {
       <p id="support-description">{beforeDownload ? 'Before downloading, you can optionally support the independent project. Momentum is free either way.' : 'Help keep Momentum moving. A one-time contribution is entirely optional.'}</p>
       <div className="support-options" role="group" aria-label="Contribution amount in US dollars">
         {amounts.map(n => <button key={n} type="button" className="support-option" aria-pressed={choice === n} onClick={() => select(n)}>${n}</button>)}
-        <button type="button" className="support-option support-custom-option" aria-pressed={choice === 'custom'} onClick={() => select('custom')}>Custom</button>
       </div>
-      {choice === 'custom' && <div className="support-custom">
+      <div className="support-custom">
         <label htmlFor="support-amount">Your amount <small>USD</small></label>
-        <div className="support-currency"><span aria-hidden="true">$</span><input id="support-amount" inputMode="decimal" autoComplete="off" type="text" maxLength={8} ref={customInput} value={custom} placeholder="0.00" onChange={event => {setCustom(event.target.value); setWasEdited(true);}} onBlur={() => setWasEdited(true)} aria-invalid={invalid} aria-describedby={invalid ? 'support-error' : undefined}/></div>
+        <div className="support-currency"><span aria-hidden="true">$</span><input id="support-amount" inputMode="decimal" autoComplete="off" type="text" maxLength={8} value={amount} placeholder="0.00" onChange={event => {setAmount(event.target.value); setWasEdited(true);}} onBlur={() => setWasEdited(true)} aria-invalid={invalid} aria-describedby={invalid ? 'support-error' : undefined}/></div>
         {invalid && <span id="support-error" role="status">Enter an amount from $1 to $10,000, with up to two decimals.</span>}
-      </div>}
+      </div>
       <div className="support-checkout-status" role="status"><span className="support-status-dot"/>{link ? (choice === 'custom' ? 'Confirm your amount on the hosted checkout.' : 'Continue to the hosted checkout.') : 'Payments aren’t set up yet. No money will be charged.'}</div>
       <div className="support-actions">
         {ready ? <a href={link} className="support-pay" target="_blank" rel="noopener noreferrer">{choice === 'custom' ? 'Open checkout' : `Contribute ${money.format(cents / 100)}`}<span aria-hidden="true">↗</span></a> : <button className="support-pay" type="button" disabled>{link ? 'Choose a valid amount' : 'Payments coming soon'}<span aria-hidden="true">↗</span></button>}
