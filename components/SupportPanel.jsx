@@ -90,21 +90,21 @@ export default function SupportPanel() {
       if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) event.currentTarget.close();
     }} data-native-scroll>
       <button className="support-close" aria-label={beforeDownload ? "Cancel download" : "Close support"} onClick={() => dialog.current.close()}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-      <div className="support-emblem"><Heart size={25}/></div>
-      <div className="support-label"><span/> Independent project</div>
-      <h2 id="support-title">Support momentum<span>.</span></h2>
-      <p id="support-description">{beforeDownload ? 'Before downloading, you can optionally support the independent project. Momentum is free either way.' : 'Help keep Momentum moving. A one-time contribution is entirely optional.'}</p>
+      <header className="support-heading">
+        <h2 id="support-title">Support Momentum</h2>
+        <p id="support-description">A contribution towards development.<br/>Momentum is free, with or without one.</p>
+      </header>
       <div className="support-options" role="group" aria-label="Contribution amount in US dollars">
         {amounts.map(n => <button key={n} type="button" className="support-option" aria-pressed={choice === n} onClick={() => select(n)}>${n}</button>)}
       </div>
       <div className="support-custom">
-        <label htmlFor="support-amount">Your amount <small>USD</small></label>
+        <label htmlFor="support-amount">Amount <small>USD</small></label>
         <div className="support-currency"><span aria-hidden="true">$</span><input id="support-amount" inputMode="decimal" autoComplete="off" type="text" maxLength={8} value={amount} placeholder="0.00" onChange={event => {setAmount(event.target.value); setWasEdited(true);}} onBlur={() => setWasEdited(true)} aria-invalid={invalid} aria-describedby={invalid ? 'support-error' : undefined}/></div>
         {invalid && <span id="support-error" role="status">Enter an amount from $1 to $10,000, with up to two decimals.</span>}
       </div>
-      <div className="support-checkout-status" role="status"><span className="support-status-dot"/>{link ? (choice === 'custom' ? 'Confirm your amount on the hosted checkout.' : 'Continue to the hosted checkout.') : 'Payments aren’t set up yet. No money will be charged.'}</div>
+      <div className="support-checkout-status" role="status"><span className="support-status-dot"/>{link ? (choice === 'custom' ? 'Confirm your amount on the hosted checkout.' : 'Continue to the hosted checkout.') : 'Payments coming soon. No charge.'}</div>
       <div className="support-actions">
-        {ready ? <a href={link} className="support-pay" target="_blank" rel="noopener noreferrer">{choice === 'custom' ? 'Open checkout' : `Contribute ${money.format(cents / 100)}`}<span aria-hidden="true">↗</span></a> : <button className="support-pay" type="button" disabled>{link ? 'Choose a valid amount' : 'Payments coming soon'}<span aria-hidden="true">↗</span></button>}
+        {ready ? <a href={link} className="support-pay" target="_blank" rel="noopener noreferrer">{choice === 'custom' ? 'Open checkout' : `Contribute ${money.format(cents / 100)}`}<span aria-hidden="true">↗</span></a> : <button className="support-pay" type="button" disabled>{link ? 'Choose a valid amount' : (cents === null ? 'Support' : `Support ${money.format(cents / 100)}`)}</button>}
         {beforeDownload ? <a className="support-skip" href={downloadHref} onClick={event => {
           if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
             // Wait until the browser has dispatched the real link navigation.
@@ -115,7 +115,6 @@ export default function SupportPanel() {
           }
         }}>Skip and download</a> : <button className="support-skip" type="button" onClick={() => dialog.current.close()}>Not now</button>}
       </div>
-      <p className="support-footnote">{beforeDownload ? "No contribution is required to download Momentum." : "Momentum is available without a donation."}</p>
     </dialog>
   </>;
 }
