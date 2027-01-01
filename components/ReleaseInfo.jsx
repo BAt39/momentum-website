@@ -60,5 +60,5 @@ export default function ReleaseInfo({ type }) {
   if (type === 'hero') return <>{release.prerelease ? (privateRepo ? 'Private beta' : 'Beta') : 'Version'} {release.version} · Apple Silicon</>;
   if (type === 'requirements') return <>macOS {release.minimumMacOS}+ · Apple Silicon · {Math.round(release.asset.size / 1024 ** 2)} MB</>;
   if (type === 'availability') return <>Momentum is available {release.prerelease ? (privateRepo ? 'in private beta ' : 'in beta ') : ''}for macOS.</>;
-  return <>{privateRepo ? 'GitHub access required for the private beta. ' : ''}<a href={releaseUrl(release)} target="_blank" rel="noreferrer">Release notes</a>.</>;
+  return <>{privateRepo ? 'GitHub access required for the private beta. ' : 'Ad-hoc signed beta. macOS may ask for approval. '}<a href={releaseUrl(release)} target="_blank" rel="noreferrer">Release notes</a>.</>;
 }

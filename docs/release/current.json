@@ -1,14 +1,14 @@
 {
   "repository": "BAt39/Momentum",
-  "visibility": "PRIVATE",
-  "tag": "v0.9.52-beta.1",
-  "version": "0.9.52",
+  "visibility": "PUBLIC",
+  "tag": "v0.9.53-beta.1",
+  "version": "0.9.53",
   "prerelease": true,
-  "publishedAt": "2026-12-31T18:43:55Z",
+  "publishedAt": "2027-01-01T01:22:45Z",
   "asset": {
-    "name": "Momentum-0.9.52-macOS-arm64.dmg",
-    "size": 112034107,
-    "sha256": "60fec35ce70f75ffbdddd7e5088ba315b08e8f5423839658b7869bd3a87381fe"
+    "name": "Momentum-0.9.53-macOS-arm64.dmg",
+    "size": 23839744,
+    "sha256": "ce3be4142f9a88657fbc3df484a32f4bd22307c49414e06c33fe74b214a07384"
   },
   "minimumMacOS": "26"
 }
