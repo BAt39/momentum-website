@@ -8,6 +8,7 @@ import EditorialGallery from '../components/EditorialGallery';
 import JourneyProgress from '../components/JourneyProgress';
 import DownloadLink from '../components/DownloadLink';
 import ReleaseInfo from '../components/ReleaseInfo';
+import SupportPanel from '../components/SupportPanel';
 import current from '../public/release/current.json';
 
 const github = `https://github.com/${current.repository}`;
@@ -107,6 +108,7 @@ export default function Home() {
         <a className="wordmark footer-giant" href="#top" aria-label="Momentum home">momentum<span>.</span></a>
         <span className="footer-note">Made for the days that matter.</span>
         <div className="footer-links">
+          <SupportPanel />
           <a href={developerGitHub} target="_blank" rel="noreferrer" aria-label="Developer GitHub"><Glyph name="github" /> Developer GitHub</a>
           <a href={developerX} target="_blank" rel="noreferrer" aria-label="Developer on X"><Glyph name="x" /> Developer X</a>
         </div>

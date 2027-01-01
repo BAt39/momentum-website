@@ -11,6 +11,7 @@ import '../styles/particle-field.css';
 import '../styles/recap-film.css';
 import '../styles/continuous-story.css';
 import '../styles/reference-experiment.css';
+import '../styles/support.css';
 
 const origin = process.env.MOMENTUM_SITE_ORIGIN || 'http://localhost:48321';
 const siteUrl = new URL(assetPath('/'), origin);
