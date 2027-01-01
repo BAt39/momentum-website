@@ -86,21 +86,16 @@ export default function Home() {
             </div>
             <p className="access-note"><ReleaseInfo type="notes" /></p>
           </div>
-          <div className="closing-features" aria-label="Momentum integrations">
-          <div className="essentials-list">
-            <article data-reveal>
-              <div className="essential-icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 15.1 26 6.7 21.9 26l-6.6-5.2-3.3 2.9.6-5.5 10.8-8.2-14 7.4Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/></svg></div>
-              <div><h3>Capture from Telegram</h3><p>Send an idea, task or attachment to your own paired bot.</p></div>
-            </article>
-            <article data-reveal>
-              <div className="essential-icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="5" y="7" width="22" height="21" rx="4" stroke="currentColor" strokeWidth="1.7"/><path d="M5 13h22M11 4v6M21 4v6M11 19h2m4 0h2m-8 5h2m4 0h2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg></div>
-              <div><h3>Apple Calendar &amp; Reminders</h3><p>Bring selected plans to your Apple devices with permission.</p></div>
-            </article>
-            <article data-reveal>
-              <div className="essential-icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 4 25 7.5v8.4c0 5.2-4 9.5-9 12-5-2.5-9-6.8-9-12V7.5L16 4Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="m12 16 3 3 5.5-6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg></div>
-              <div><h3>Local-first by design</h3><p>Your workspace stays on your Mac. No account is needed for basic use.</p></div>
-            </article>
-          </div>
+          <div className="closing-features closing-editorial" data-reveal>
+            <div className="closing-privacy">
+              <span className="closing-kicker">PRIVATE BY DEFAULT</span>
+              <h3>Your day.<br/>Your data.</h3>
+              <p>Your workspace stays on your Mac. No account needed for basic use.</p>
+            </div>
+            <dl className="closing-connections">
+              <div><dt>Telegram</dt><dd>Capture ideas and tasks on the go.</dd></div>
+              <div><dt>Calendar &amp; Reminders</dt><dd>Bring your plans to your Apple devices.</dd></div>
+            </dl>
           </div>
         </section>
       </main>

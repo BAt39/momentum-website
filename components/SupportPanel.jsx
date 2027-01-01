@@ -6,12 +6,8 @@ import {amountInCents, checkoutLink} from '../lib/support';
 const amounts = ['1', '5', '10'];
 const money = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 2});
 
-function Heart({size = 18}) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20.8 6.4a4.8 4.8 0 0 0-6.8 0L12 8.3l-2-1.9a4.8 4.8 0 0 0-6.8 6.8L12 22l8.8-8.8a4.8 4.8 0 0 0 0-6.8Z" transform="translate(0 -1)"/></svg>;
-}
-
 export default function SupportPanel() {
-  const button = useRef(null), dialog = useRef(null);
+  const dialog = useRef(null);
   const pendingDownload = useRef(null);
   const [downloadHref, setDownloadHref] = useState(null);
   const beforeDownload = Boolean(downloadHref);
@@ -72,7 +68,7 @@ export default function SupportPanel() {
     }
     if (download) {
       download.anchor.focus({preventScroll: true});
-    } else button.current?.focus({preventScroll: true});
+    } else document.querySelector("a.download")?.focus({preventScroll: true});
   }
 
   function select(amount) {
@@ -81,10 +77,7 @@ export default function SupportPanel() {
   }
 
   return <>
-    <button id="support" ref={button} className="support-trigger" onClick={() => open(null)} aria-haspopup="dialog">
-      <Heart size={16}/> <span>Support</span>
-    </button>
-    <dialog ref={dialog} className="support-dialog" aria-labelledby="support-title" aria-describedby="support-description" onClose={didClose} onClick={event => {
+    <dialog id="support" ref={dialog} className="support-dialog" aria-labelledby="support-title" aria-describedby="support-description" onClose={didClose} onClick={event => {
       if (event.target !== event.currentTarget) return;
       const r = event.currentTarget.getBoundingClientRect();
       if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) event.currentTarget.close();

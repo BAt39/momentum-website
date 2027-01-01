@@ -1,12 +1,5 @@
 /* A compact native-style sheet, with only the amount and its two actions. */
 .footer-links {flex-wrap:wrap;align-items:center;}
-.support-trigger {
-  display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:none;
-  font-size:13px;font-weight:500;line-height:1.2;color:#a7adab;white-space:nowrap;cursor:pointer;
-  transition:color .2s ease;
-}
-.support-trigger:hover {color:#f1fff2;}
-.support-trigger svg {flex:none;}
 body:has(.support-dialog[open]) {overflow:hidden;}
 .support-dialog {
   width:min(418px,calc(100% - 32px));max-height:calc(100dvh - 26px);padding:28px;
@@ -70,11 +63,10 @@ body:has(.support-dialog[open]) {overflow:hidden;}
 .support-dialog .support-skip:hover {background:#f0f1f0;color:#111214;}
 @media (max-width:480px) {
   .support-dialog {padding:23px;}
-  .support-trigger {font-size:12px;}
   .support-dialog h2 {font-size:23px;}
   .support-actions {gap:7px;}
 }
 @media (prefers-reduced-motion:reduce) {
   .support-dialog[open],.support-dialog[open]::backdrop {animation:none;}
-  .support-dialog *, .support-trigger {transition:none!important;}
+  .support-dialog * {transition:none!important;}
 }

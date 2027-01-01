@@ -2,46 +2,71 @@
 
 import { useEffect, useState } from 'react';
 import current from '../public/release/current.json';
+import { basePath } from '../lib/asset-path';
 
 const github = `https://github.com/${current.repository}`;
 let releaseRequest;
+let fetchedAt = 0;
+const cacheFor = 5 * 60 * 1000;
 
+function versionParts(tag) {
+  const match = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-beta\.([1-9]\d*))?$/.exec(tag || '');
+  if (!match) return null;
+  const values = [Number(match[1]), Number(match[2]), Number(match[3]), match[4] ? Number(match[4]) : Infinity];
+  return values.slice(0,3).every(Number.isSafeInteger) && (!match[4] || Number.isSafeInteger(values[3])) ? values : null;
+}
+function compare(a, b) {
+  for (let i=0; i<4; i++) { if (a[i] !== b[i]) return a[i] > b[i] ? 1 : -1; }
+  return 0;
+}
+function newestCompatible(releases) {
+  if (!Array.isArray(releases)) return current;
+  const baseline = versionParts(current.tag);
+  const candidates = [];
+  for (const release of releases) {
+    if (!release || release.draft || !release.published_at) continue;
+    const parsed = versionParts(release.tag_name);
+    if (!parsed || release.prerelease !== (parsed[3] !== Infinity) || (baseline && compare(parsed, baseline) < 0)) continue;
+    const version = parsed.slice(0,3).join('.');
+    const name = `Momentum-${version}-macOS-arm64.dmg`;
+    const asset = release.assets?.find(a => a.name === name && a.state === 'uploaded' &&
+      Number.isSafeInteger(a.size) && a.size > 0 && a.size <= 2_000_000_000 &&
+      a.browser_download_url === `${github}/releases/download/${release.tag_name}/${name}`);
+    if (!asset) continue;
+    candidates.push({parsed, value: {...current, tag:release.tag_name, version, prerelease:release.prerelease,
+      visibility:'PUBLIC', publishedAt:release.published_at, asset:{name,size:asset.size}}});
+  }
+  candidates.sort((a,b) => compare(b.parsed,a.parsed));
+  return candidates[0]?.value || current;
+}
 function latestRelease() {
-  if (!releaseRequest) releaseRequest = fetch(`https://api.github.com/repos/${current.repository}/releases?per_page=30`, {
-    credentials: 'omit',
-    headers: { Accept: 'application/vnd.github+json' },
-    signal: AbortSignal.timeout(5000),
-  }).then(response => {
-    if (!response.ok) throw new Error('Release unavailable');
-    return response.json();
-  }).then(releases => {
-    if (!Array.isArray(releases)) return current;
-    for (const release of releases
-      .filter(r => !r.draft && r.published_at)
-      .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at))) {
-      const match = /^v(\d+\.\d+\.\d+)(?:[-.][A-Za-z0-9.-]+)?$/.exec(release.tag_name);
-      if (!match) continue;
-      const name = `Momentum-${match[1]}-macOS-arm64.dmg`;
-      const asset = release.assets?.find(a => a.name === name && a.state === 'uploaded' &&
-        a.size > 0 && a.browser_download_url === `${github}/releases/download/${release.tag_name}/${name}`);
-      if (asset) return {
-        ...current, tag: release.tag_name, version: match[1], prerelease: release.prerelease,
-        visibility: 'PUBLIC', publishedAt: release.published_at,
-        asset: { name, size: asset.size }
-      };
-    }
-    return current;
-  }).catch(() => current);
+  if (!releaseRequest || Date.now() - fetchedAt > cacheFor) {
+    fetchedAt = Date.now();
+    releaseRequest = fetch(`https://api.github.com/repos/${current.repository}/releases?per_page=30`, {
+      credentials:'omit', headers:{Accept:'application/vnd.github+json'}, signal:AbortSignal.timeout(6000),
+    }).then(response => {
+      if (!response.ok) throw new Error('Release unavailable');
+      return response.json();
+    }).then(newestCompatible).catch(() => {
+      fetchedAt = 0;
+      return current;
+    });
+  }
   return releaseRequest;
 }
-
 export function useRelease() {
   const [release, setRelease] = useState(current);
   useEffect(() => {
-    if (current.visibility !== 'PUBLIC' || ['localhost', '127.0.0.1'].includes(location.hostname)) return;
+    if (current.visibility !== 'PUBLIC' || !basePath) return;
     let live = true;
-    latestRelease().then(value => { if (live) setRelease(value); });
-    return () => { live = false; };
+    const refresh = () => latestRelease().then(value => {
+      if (live) setRelease(previous => compare(versionParts(value.tag),versionParts(previous.tag)) >= 0 ? value : previous);
+    });
+    const visible = () => { if (!document.hidden) refresh(); };
+    refresh();
+    document.addEventListener('visibilitychange', visible);
+    const timer=setInterval(visible,cacheFor);
+    return () => {live=false;clearInterval(timer);document.removeEventListener('visibilitychange',visible);};
   }, []);
   return release;
 }
