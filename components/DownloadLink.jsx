@@ -21,5 +21,16 @@ export default function DownloadLink({ children, className }) {
     return () => { live = false; };
   }, [current]);
 
-  return <a className={className} href={localHref || (current.visibility === 'PRIVATE' ? releaseUrl(current) : assetUrl(current))}>{children}</a>;
+  function offerSupport(event) {
+    // Preserve normal link behavior for context menus, modified clicks and
+    // browsers without a hydrated contribution dialog.
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const anchor = event.currentTarget;
+    const handled = !window.dispatchEvent(new CustomEvent('momentum:download-support', {
+      cancelable: true, detail: { anchor, href: anchor.href }
+    }));
+    if (handled) event.preventDefault();
+  }
+
+  return <a className={className} href={localHref || (current.visibility === 'PRIVATE' ? releaseUrl(current) : assetUrl(current))} onClick={offerSupport}>{children}</a>;
 }
